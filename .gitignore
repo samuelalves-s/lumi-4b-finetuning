@@ -1,6 +1,7 @@
-# Dados da competição (baixar via Kaggle; train.csv passa do limite de 100 MB do GitHub)
-*.csv
+# CSVs do exemplo LMSYS na raiz (train.csv passa do limite de 100 MB do GitHub)
+/*.csv
 *.zip
+# Os dados de treino/validação da equipe ficam em data/ e SÃO versionados (exigência do regulamento)
 
 # Pesos treinados (vêm do cluster via ./spark.sh pull)
 weights/

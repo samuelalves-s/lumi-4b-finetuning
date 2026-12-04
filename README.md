@@ -10,6 +10,10 @@ Pipeline de fine-tuning para a competição Kaggle [LLM Classification Finetunin
 - `src/`: dataset, modelo (LoRA) e métricas
 - `slurm/`, `spark.sh`: treino no cluster DGX Spark
 
+## Como contribuir
+
+Leia o [CONTRIBUTING.md](CONTRIBUTING.md): regulamento, branches, como testar e critérios para entrar na `main`.
+
 ## Dados
 
 Os CSVs não são versionados. Para baixar:
