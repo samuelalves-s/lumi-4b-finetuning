@@ -1,0 +1,22 @@
+# Dados da competição (baixar via Kaggle; train.csv passa do limite de 100 MB do GitHub)
+*.csv
+*.zip
+
+# Pesos treinados (vêm do cluster via ./spark.sh pull)
+weights/
+weights.novo/
+weights.anterior/
+outputs/
+logs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Sistema / segredos
+.DS_Store
+.env
+.hf_token

@@ -1,0 +1,16 @@
+# Dependências principais para Fine-Tuning de LLMs / Encoders no Kaggle
+torch>=2.0.0
+transformers>=4.40.0
+peft>=0.10.0
+datasets>=2.18.0
+accelerate>=0.28.0
+
+# Processamento de Dados & Métricas
+pandas>=2.0.0
+numpy>=1.24.0
+scikit-learn>=1.3.0
+
+# Utilitários de Treinamento
+tqdm>=4.66.0
+
+sentencepiece
