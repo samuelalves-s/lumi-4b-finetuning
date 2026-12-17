@@ -58,6 +58,6 @@ def raiz_falsa(tmp_path):
     (extracoes / "ND 3.3 – Projetos de redes subterrâneas.md").write_text(
         "# 1. OBJETIVO\n\nAlimentador expresso é um alimentador sem cargas intermediárias.\n\n"
         "<table><tr><th>Item</th><th>Valor</th></tr><tr><td>Tensão</td><td>13,8</td></tr></table>\n\n"
-        "![image](image_1.png)\n\n" + repetido, encoding="utf-8")
+        "![image](image_1.png)\n\n<div style=\"text-align: center;\">centro&nbsp;da página</div>\n\n" + repetido, encoding="utf-8")
     (extracoes / "AD_ES 28a – Cruzeta metálica.md").write_text("![image](image_1.png)\n", encoding="utf-8")
     return raiz

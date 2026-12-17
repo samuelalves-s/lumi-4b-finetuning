@@ -29,5 +29,30 @@ def test_texto_vazio():
     assert segmentar("   \n\n", 100) == []
 
 
-def test_titulo_sem_texto_vira_trecho_so_com_titulo():
-    assert segmentar("# Anexo", 100) == [("Anexo", "# Anexo")]
+def test_titulo_sem_texto_nao_vira_trecho():
+    assert segmentar("# Anexo", 100) == []
+
+
+# --- correções da revisão final ---
+
+def test_tabela_grande_e_quebrada_por_linhas_repetindo_cabecalho():  # Final I3
+    cab = "| Item | Valor |\n|---|---|"
+    linhas = [f"| item {i} | {i * 7} |" for i in range(200)]
+    t = "## Tabela\n\n" + cab + "\n" + "\n".join(linhas)
+    partes = segmentar(t, 500)
+    assert all(len(tr) <= 500 for _, tr in partes)
+    corpo = [tr for _, tr in partes if "| item" in tr]
+    assert len(corpo) > 1 and all(tr.lstrip("# Tabela\n").startswith(cab) or cab in tr for tr in corpo)
+    juntos = "\n".join(tr for _, tr in partes)
+    assert all(l in juntos for l in linhas)
+
+
+def test_paragrafo_de_muitas_linhas_e_quebrado_por_linha():  # Final I3
+    t = "## S\n" + "\n".join(f"linha {i} " + "z" * 40 for i in range(100))
+    partes = segmentar(t, 400)
+    assert len(partes) > 1 and all(len(tr) <= 400 for _, tr in partes)
+
+
+def test_secao_so_com_titulo_e_ignorada():  # Final I4
+    t = "## TÍTULO I\n### Capítulo 1\nArt. 1º Texto."
+    assert segmentar(t, 1000) == [("Capítulo 1", "### Capítulo 1\nArt. 1º Texto.")]

@@ -18,6 +18,7 @@ def _limpar(doc: Documento, config: dict) -> str:
     elif doc.fonte == "cemig":
         t = limpeza.tabelas_html_para_md(t)
         t = limpeza.remover_placeholders_imagem(t)
+        t = limpeza.remover_tags_html(t)
         t = limpeza.remover_linhas_repetidas(t, config["min_repeticoes"])
     return limpeza.normalizar_espacos(t)
 
@@ -46,6 +47,8 @@ def executar(config: dict, saida: Path) -> None:
                     est["caracteres"] += len(texto)
                     yield {"id": f"{fonte}/{Path(doc.origem).stem}/{i:04d}", "fonte": fonte,
                            "documento": doc.documento, "secao": secao, "texto": texto, "origem": doc.origem}
+            if est["documentos"] == 0:  # dados incompletos não podem virar uma saída "válida" vazia
+                raise ErroLumi(f"a fonte '{fonte}' não tem nenhum documento em {raiz}; confira o download dos dados")
 
     escrever_jsonl(Path(saida) / "trechos.jsonl", trechos(), CAMPOS_TRECHO)
     (Path(saida) / "estatisticas.json").write_text(

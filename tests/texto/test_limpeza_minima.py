@@ -20,9 +20,9 @@ def test_executar_gera_trechos_limpos(raiz_falsa, tmp_path):
     executar(_config(raiz_falsa), saida)
     trechos = ler_jsonl(saida / "trechos.jsonl", CAMPOS_TRECHO)
     tudo = "\n".join(t["texto"] for t in trechos)
-    for ruido in ("https://", "não substitui", "<table", "![image]", "Classificação: Público"):
+    for ruido in ("https://", "não substitui", "<table", "![image]", "Classificação: Público", "<div", "&nbsp;"):
         assert ruido not in tudo
-    for conteudo in ("6.980", "Alimentador expresso", "13,8", "conteúdo da página"):
+    for conteudo in ("6.980", "Alimentador expresso", "13,8", "conteúdo da página", "centro da página"):
         assert conteudo in tudo
     assert all(t["texto"].strip() for t in trechos)
     assert len({t["id"] for t in trechos}) == len(trechos)
@@ -56,3 +56,10 @@ def test_cli_ponta_a_ponta_e_raiz_errada_preserva_saida(raiz_falsa, tmp_path):
     v1.write_text(cfg.read_text())
     assert main(["texto", "--config", str(v1)], base=tmp_path) == 1
     assert not (tmp_path / "data/texto/v1").exists()
+
+
+def test_fonte_sem_documentos_da_erro(raiz_falsa, tmp_path):  # Final (Minor 3 → Important)
+    for f in (raiz_falsa / "cemig/cemig/cemig/cemig/extracoes").iterdir():
+        f.unlink()
+    with pytest.raises(ErroLumi, match="cemig"):
+        executar(_config(raiz_falsa), tmp_path)

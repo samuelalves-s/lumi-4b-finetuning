@@ -4,6 +4,7 @@ from lumi.texto.limpeza import (
     remover_links_md,
     remover_placeholders_imagem,
     remover_rodape_aneel,
+    remover_tags_html,
     tabelas_html_para_md,
 )
 
@@ -98,3 +99,48 @@ def test_tabela_aninhada_nao_deixa_tags():
 def test_tag_cortada_no_fim_do_arquivo_e_removida():
     assert "<" not in tabelas_html_para_md("DETALHE TAMPA</td")
     assert "<" not in tabelas_html_para_md("| a |\n\n<tr")
+
+
+# --- correções da revisão final ---
+
+def test_repetidas_preserva_titulos_delimitadores_listas_e_valores():  # Final I1
+    preservar = ["## LISTA DE MATERIAL", "$$", "```", "- Cabo STP", "500", "90±1", "NOTAS:"]
+    t = "\n".join(preservar * 10 + ["Classificação: Público"] * 10)
+    r = remover_linhas_repetidas(t, min_repeticoes=10)
+    for linha in preservar:
+        assert r.split("\n").count(linha) == 10, linha
+    assert "Classificação: Público" not in r
+
+
+def test_tabela_markdown_compacta_sem_padding():  # Final I2
+    html = ("<table><tr><th>Item</th><th>Descrição</th></tr>"
+            "<tr><td>1</td><td>" + "texto longo " * 20 + "</td></tr><tr><td>2</td><td>b</td></tr></table>")
+    md = tabelas_html_para_md(html)
+    assert "   " not in md and "----" not in md
+    assert "| 2 | b |" in md
+
+
+def test_barra_vertical_na_celula_e_escapada():  # Final (Minor 4 → Important)
+    md = tabelas_html_para_md("<table><tr><th>A</th><th>B</th></tr><tr><td>—||—</td><td>x</td></tr></table>")
+    assert "—\\|\\|—" in md
+    assert md.strip().split("\n")[-1].count(" | ") == 1
+
+
+def test_html_de_layout_restante_e_removido():  # Final I5
+    t = '<div style="text-align: center;">\n  <div>Título&nbsp;centralizado</div><br/>\n</div> texto <strong>forte</strong>'
+    r = remover_tags_html(t)
+    assert "<" not in r and "&nbsp;" not in r
+    assert "Título" in r and "centralizado" in r and "forte" in r
+
+
+def test_menor_que_no_texto_nao_e_tag():
+    assert remover_tags_html("tensão < 5 kV e x<y") == "tensão < 5 kV e x<y"
+
+
+def test_blocos_dentro_de_celula_nao_grudam():  # Final I6
+    html = ("<table><tr><th>A</th></tr><tr><td><ul><li>um</li><li>dois</li></ul></td></tr>"
+            "<tr><td><p>a</p><p>b</p></td></tr><tr><td>m<sup>2</sup> e I<sub>Trip</sub></td></tr></table>")
+    md = tabelas_html_para_md(html)
+    assert "umdois" not in md and "um" in md and "dois" in md
+    assert "| ab |" not in md
+    assert "m^2" in md and "I_Trip" in md
