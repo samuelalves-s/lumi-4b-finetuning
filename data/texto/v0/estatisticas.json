@@ -1,0 +1,14 @@
+{
+  "aneel": {
+    "documentos": 425,
+    "documentos_vazios": 0,
+    "trechos": 835,
+    "caracteres": 1711342
+  },
+  "cemig": {
+    "documentos": 100,
+    "documentos_vazios": 0,
+    "trechos": 9495,
+    "caracteres": 11410018
+  }
+}
