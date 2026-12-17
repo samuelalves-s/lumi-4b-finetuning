@@ -9,7 +9,8 @@ import pandas as pd
 
 LINK_MD = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 IMAGEM_MD = re.compile(r"!\[[^\]]*\]\([^)]*\)")
-TABELA_HTML = re.compile(r"<table\b.*?</table>", re.S | re.I)
+# tabela fechada; ou, se faltar o </table> (acontece em alguns MD da CEMIG), até a próxima tabela ou o fim do texto
+TABELA_HTML = re.compile(r"<table\b.*?(?:</table>|(?=<table\b)|\Z)", re.S | re.I)
 TAG_HTML = re.compile(r"<[^>]+>")
 RODAPE_ANEEL = re.compile(r"^\s*Este texto não substitui.*$", re.M)
 
@@ -53,6 +54,8 @@ def _ler_como_texto(trecho_html: str) -> pd.DataFrame:
 
 
 def _tabela_para_md(trecho_html: str) -> str:
+    if not re.search(r"</table>\s*$", trecho_html, re.I):  # sem fechamento: o pandas descartaria o texto solto
+        return _texto_das_celulas(trecho_html)
     try:
         tabela = _ler_como_texto(trecho_html)
     except Exception:  # tabela malformada ou vazia: fica só o texto das células

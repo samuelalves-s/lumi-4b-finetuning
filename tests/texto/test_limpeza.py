@@ -69,3 +69,18 @@ def test_tabela_preserva_valores_exatamente():
     md = tabelas_html_para_md(html)
     for valor in ("007", "0.10", "1.234,5"):
         assert valor in md
+
+
+def test_tabela_html_sem_fechamento_nao_deixa_tags():
+    md = tabelas_html_para_md("antes\n<table border='1'><tr><td>90x2</td><td>DETALHE TAMPA</td></tr>")
+    assert "<" not in md and "90x2" in md and "DETALHE TAMPA" in md and md.startswith("antes")
+
+
+def test_tabela_sem_fechamento_seguida_de_outra_nao_perde_conteudo():
+    t = ("<table><tr><td>90x2</td></tr>\n"
+         "texto entre tabelas\n"
+         "<table><tr><th>A</th></tr><tr><td>valor B</td></tr></table>")
+    md = tabelas_html_para_md(t)
+    assert "<" not in md
+    for conteudo in ("90x2", "texto entre tabelas", "valor B"):
+        assert conteudo in md
