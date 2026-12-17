@@ -84,3 +84,12 @@ def test_tabela_sem_fechamento_seguida_de_outra_nao_perde_conteudo():
     assert "<" not in md
     for conteudo in ("90x2", "texto entre tabelas", "valor B"):
         assert conteudo in md
+
+
+def test_tabela_aninhada_nao_deixa_tags():
+    t = ("<table><tr><td>externa A<table><tr><th>X</th></tr><tr><td>C2</td></tr></table>"
+         "</td><td>externa B</td></tr></table>")
+    md = tabelas_html_para_md(t)
+    assert "<" not in md
+    for conteudo in ("externa A", "C2", "externa B"):
+        assert conteudo in md

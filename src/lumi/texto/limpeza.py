@@ -12,6 +12,7 @@ IMAGEM_MD = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 # tabela fechada; ou, se faltar o </table> (acontece em alguns MD da CEMIG), até a próxima tabela ou o fim do texto
 TABELA_HTML = re.compile(r"<table\b.*?(?:</table>|(?=<table\b)|\Z)", re.S | re.I)
 TAG_HTML = re.compile(r"<[^>]+>")
+TAG_TABELA_RESTANTE = re.compile(r"</?(?:table|thead|tbody|tfoot|tr|td|th)\b[^>]*>", re.I)
 RODAPE_ANEEL = re.compile(r"^\s*Este texto não substitui.*$", re.M)
 
 
@@ -67,7 +68,9 @@ def _tabela_para_md(trecho_html: str) -> str:
 
 
 def tabelas_html_para_md(texto: str) -> str:
-    return TABELA_HTML.sub(lambda m: "\n" + _tabela_para_md(m.group(0)) + "\n", texto)
+    texto = TABELA_HTML.sub(lambda m: "\n" + _tabela_para_md(m.group(0)) + "\n", texto)
+    # sobras de tabelas aninhadas (a interna fecha antes da externa): tira as tags, mantém o texto
+    return TAG_TABELA_RESTANTE.sub("\n", texto)
 
 
 def remover_linhas_repetidas(texto: str, min_repeticoes: int) -> str:
