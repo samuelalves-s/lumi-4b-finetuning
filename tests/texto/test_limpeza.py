@@ -93,3 +93,8 @@ def test_tabela_aninhada_nao_deixa_tags():
     assert "<" not in md
     for conteudo in ("externa A", "C2", "externa B"):
         assert conteudo in md
+
+
+def test_tag_cortada_no_fim_do_arquivo_e_removida():
+    assert "<" not in tabelas_html_para_md("DETALHE TAMPA</td")
+    assert "<" not in tabelas_html_para_md("| a |\n\n<tr")

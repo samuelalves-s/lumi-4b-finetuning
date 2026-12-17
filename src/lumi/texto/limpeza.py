@@ -12,7 +12,7 @@ IMAGEM_MD = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 # tabela fechada; ou, se faltar o </table> (acontece em alguns MD da CEMIG), até a próxima tabela ou o fim do texto
 TABELA_HTML = re.compile(r"<table\b.*?(?:</table>|(?=<table\b)|\Z)", re.S | re.I)
 TAG_HTML = re.compile(r"<[^>]+>")
-TAG_TABELA_RESTANTE = re.compile(r"</?(?:table|thead|tbody|tfoot|tr|td|th)\b[^>]*>", re.I)
+TAG_TABELA_RESTANTE = re.compile(r"</?(?:table|thead|tbody|tfoot|tr|td|th)\b[^>]*(?:>|\Z)", re.I)  # \Z: tag cortada no fim do arquivo
 RODAPE_ANEEL = re.compile(r"^\s*Este texto não substitui.*$", re.M)
 
 
