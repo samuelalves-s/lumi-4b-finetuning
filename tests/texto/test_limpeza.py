@@ -1,0 +1,71 @@
+from lumi.texto.limpeza import (
+    normalizar_espacos,
+    remover_linhas_repetidas,
+    remover_links_md,
+    remover_placeholders_imagem,
+    remover_rodape_aneel,
+    tabelas_html_para_md,
+)
+
+
+def test_remove_link_mantem_texto():
+    assert remover_links_md("Despacho nº [1.613](https://leis.org/x), de 7") == "Despacho nº 1.613, de 7"
+
+
+def test_remove_rodape():
+    t = "Art. 1º Fica...\n\nEste texto não substitui o publicado no D.O. de 09.10.2026."
+    r = remover_rodape_aneel(t)
+    assert "não substitui" not in r and "Art. 1º" in r
+
+
+def test_tabela_html_vira_markdown():
+    html = "<table><tr><th>Subgrupo</th><th>TUSD</th></tr><tr><td>A2</td><td>19,97</td></tr></table>"
+    md = tabelas_html_para_md("antes\n" + html + "\ndepois")
+    assert "| Subgrupo" in md and "19,97" in md and "<td>" not in md
+    assert md.startswith("antes") and md.rstrip().endswith("depois")
+
+
+def test_tabela_html_com_cabecalho_em_duas_linhas():
+    html = (
+        "<table><thead><tr><th colspan='2'>TARIFAS</th></tr><tr><th>TUSD</th><th>TE</th></tr></thead>"
+        "<tbody><tr><td>1</td><td>2</td></tr></tbody></table>"
+    )
+    md = tabelas_html_para_md(html)
+    assert "TUSD" in md and "TE" in md and "<" not in md
+
+
+def test_tabela_html_ilegivel_mantem_texto_das_celulas():
+    md = tabelas_html_para_md("<table><tr><td>Classificação: Público</td></table>")
+    assert "Classificação: Público" in md and "<" not in md
+
+
+def test_tabela_html_sem_celulas_nao_quebra():
+    assert "<" not in tabelas_html_para_md("a <table></table> b")
+
+
+def test_remove_placeholder_imagem():
+    assert remover_placeholders_imagem("a\n![image](image_1.png)\nb").split() == ["a", "b"]
+
+
+def test_remove_linhas_repetidas_mas_preserva_tabela():
+    t = "\n".join(["Classificação: Público", "| CABO DE AÇO MR 6,4 | 2 |"] * 10 + ["texto único"])
+    r = remover_linhas_repetidas(t, min_repeticoes=10)
+    assert "Classificação" not in r
+    assert r.count("| CABO DE AÇO MR 6,4 | 2 |") == 10
+    assert "texto único" in r
+
+
+def test_linha_abaixo_do_limite_fica():
+    t = "\n".join(["Classificação: Público"] * 9)
+    assert remover_linhas_repetidas(t, min_repeticoes=10).count("Classificação") == 9
+
+
+def test_normaliza_espacos():
+    assert normalizar_espacos("a  \n\n\n\nb\n") == "a\n\nb"
+
+
+def test_tabela_preserva_valores_exatamente():
+    html = "<table><tr><th>A</th><th>B</th><th>C</th></tr><tr><td>007</td><td>0.10</td><td>1.234,5</td></tr></table>"
+    md = tabelas_html_para_md(html)
+    for valor in ("007", "0.10", "1.234,5"):
+        assert valor in md
