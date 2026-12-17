@@ -46,3 +46,20 @@ def test_saida_existente_sem_sobrescrever_retorna_erro(tmp_path, metodo_falso, c
     assert main(["texto", "--config", str(cfg)], base=tmp_path) == 0
     assert main(["texto", "--config", str(cfg)], base=tmp_path) == 1
     assert "--sobrescrever" in capsys.readouterr().err
+
+
+def test_propria_saida_nao_conta_como_alteracao(tmp_path, metodo_falso, monkeypatch):
+    import json
+    import subprocess
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    cfg = repo / "v0.yaml"
+    cfg.write_text("metodo: falso\n")
+    for cmd in (["init", "-q"], ["add", "v0.yaml"],
+                ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"]):
+        subprocess.run(["git", *cmd], cwd=repo, check=True)
+    monkeypatch.chdir(repo)
+    assert main(["texto", "--config", "v0.yaml"], base=repo) == 0
+    prov = json.loads((repo / "data/texto/v0/proveniencia.json").read_text())
+    assert prov["alteracoes_nao_commitadas"] is False

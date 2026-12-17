@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from lumi.comum.config import ErroLumi, carregar_config
-from lumi.comum.proveniencia import registrar_proveniencia
+from lumi.comum.proveniencia import estado_git, registrar_proveniencia
 from lumi.comum.saida import pasta_temporaria, publicar_saida, verificar_saida
 
 # etapa -> pacote onde ficam os métodos dela
@@ -36,9 +36,10 @@ def main(argv: list[str] | None = None, base: Path | None = None) -> int:
         config = carregar_config(args.config)
         metodo = _resolver_metodo(args.etapa, config["metodo"])
         final = verificar_saida(base, args.etapa, args.config, args.sobrescrever)
+        estado = estado_git()
         temporaria = pasta_temporaria(final)
         metodo.executar(config, temporaria)
-        registrar_proveniencia(temporaria, args.config, argv)
+        registrar_proveniencia(temporaria, args.config, argv, estado)
         publicar_saida(temporaria, final)
     except ErroLumi as e:
         print(f"erro: {e}", file=sys.stderr)
