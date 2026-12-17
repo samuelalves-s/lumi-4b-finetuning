@@ -1,5 +1,0 @@
-metodo: limpeza_minima
-raiz_dados: ~/.cache/kagglehub/competitions/competicao-de-fine-tuning-de-nlp
-fontes: [aneel, cemig]
-min_repeticoes: 10      # linhas que se repetem isso ou mais no documento são ruído (só CEMIG)
-max_caracteres: 4000    # tamanho máximo de um trecho

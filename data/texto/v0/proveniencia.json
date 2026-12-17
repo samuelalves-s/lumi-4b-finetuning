@@ -1,6 +1,0 @@
-{
-  "commit": "9cb5569051bbfc73212b379365c6e7eb6e244b1b",
-  "alteracoes_nao_commitadas": false,
-  "data_utc": "2026-12-17T18:38:41+00:00",
-  "comando": "python -m lumi texto --config configs/texto/v0.yaml"
-}
