@@ -45,7 +45,7 @@ def raiz_falsa(tmp_path):
     docs.mkdir(parents=True)
     (docs / "resolucao_normativa_1172_2026_1.json").write_text(json.dumps({
         "titulo": "Resolução Normativa nº 1172, 13/10/2026",
-        "corpo": "## RESOLUÇÃO NORMATIVA ANEEL Nº 1.172\n\nAlterar a Portaria nº [6.980](https://leis.org/x).\n\n"
+        "corpo": "## RESOLUÇÃO NORMATIVA ANEEL Nº 1.172\n\nAlterar a Portaria nº [6.980](https://leis.org/x).<br>Segunda linha.\n\n"
                  "Este texto não substitui o publicado no D.O. de 16.10.2026.",
     }), encoding="utf-8")
     (docs / "resolucao_normativa_1173_2026_2.json").write_text(json.dumps({

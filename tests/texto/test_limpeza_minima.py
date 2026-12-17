@@ -20,7 +20,7 @@ def test_executar_gera_trechos_limpos(raiz_falsa, tmp_path):
     executar(_config(raiz_falsa), saida)
     trechos = ler_jsonl(saida / "trechos.jsonl", CAMPOS_TRECHO)
     tudo = "\n".join(t["texto"] for t in trechos)
-    for ruido in ("https://", "não substitui", "<table", "![image]", "Classificação: Público", "<div", "&nbsp;"):
+    for ruido in ("https://", "não substitui", "<table", "![image]", "Classificação: Público", "<div", "&nbsp;", "<br"):
         assert ruido not in tudo
     for conteudo in ("6.980", "Alimentador expresso", "13,8", "conteúdo da página", "centro da página"):
         assert conteudo in tudo

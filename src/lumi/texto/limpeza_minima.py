@@ -14,7 +14,7 @@ from lumi.texto.segmentacao import segmentar
 def _limpar(doc: Documento, config: dict) -> str:
     t = doc.texto
     if doc.fonte == "aneel":
-        t = limpeza.remover_rodape_aneel(limpeza.remover_links_md(t))
+        t = limpeza.remover_tags_html(limpeza.remover_rodape_aneel(limpeza.remover_links_md(t)))
     elif doc.fonte == "cemig":
         t = limpeza.tabelas_html_para_md(t)
         t = limpeza.remover_placeholders_imagem(t)
