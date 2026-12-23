@@ -1,7 +1,7 @@
 # Como trabalhamos
 
 Guia da equipe (3 pessoas) para a Competição de Fine-Tuning do Grupo de Estudos de NLP da UFG.
-Regra geral: **a `main` sempre funciona e sempre representa o nosso melhor modelo validado.** Tudo o que for novo começa numa branch.
+Regra geral: **a `main` sempre funciona e contém o pipeline que todos usam e o nosso melhor experimento comprovado** (validação local + leaderboard do Kaggle). Tudo o que for novo começa numa branch.
 
 O regulamento completo está em [Regulamento_Competicao_Fine_Tuning.pdf](Regulamento_Competicao_Fine_Tuning.pdf). Todos os membros precisam ler. A seguir, o que mais afeta o nosso dia a dia.
 
@@ -37,13 +37,22 @@ O regulamento completo está em [Regulamento_Competicao_Fine_Tuning.pdf](Regulam
 ## 2. Branches
 
 ```
-main                      ← sempre estável; só entra por Pull Request aprovado
+main                      ← sempre estável; só entra por Pull Request
+├── feat/<descricao>      ← infraestrutura do pipeline (ex.: feat/eval-token-f1)
+├── fix/<descricao>       ← correção de bug
 ├── exp/<pessoa>-<ideia>  ← experimento (ex.: exp/samuel-lora-r64)
-├── data/<descricao>      ← nova fonte ou mudança na curadoria (ex.: data/aneel-faq)
-├── feat/<descricao>      ← mudança de pipeline (ex.: feat/eval-token-f1)
-└── fix/<descricao>       ← correção de bug
+└── data/<descricao>      ← nova fonte ou mudança na curadoria (ex.: data/aneel-faq)
 ```
 
+Há dois tipos de branch, e cada um tem um critério diferente para entrar na `main` (seção 4):
+
+| Tipo | Branches | O que é | Entra na `main` quando |
+|---|---|---|---|
+| **Infraestrutura** | `feat/`, `fix/` | Código do pipeline: comandos, leitura dos dados, métricas, testes. Sozinho, não muda a nota. | Os testes passam e nenhuma saída já versionada muda sem querer. |
+| **Experimento** | `exp/`, `data/` | Uma estratégia nova: config, dataset gerado, hiperparâmetros, modelo. | Foi **comprovado**: melhora a validação local **e** o leaderboard do Kaggle. |
+
+- **A infraestrutura vai para a `main` cedo**, para que todos os experimentos partam do mesmo código. Uma correção feita dentro de um experimento vira uma branch `fix/` própria, para chegar aos outros.
+- **Um experimento que não foi comprovado não entra na `main`.** A branch continua no repositório como histórico (ver abaixo).
 - **Um experimento por branch.** Se mudar duas coisas ao mesmo tempo, não dá para saber qual delas ajudou.
 - Sempre crie a branch a partir da `main` atualizada:
   ```bash
@@ -81,6 +90,8 @@ Treinar com poucos exemplos e poucos passos e conferir que a loss cai, que o che
 
 ### 3.3 Treino completo no cluster
 
+> O `spark.sh` e o `slurm/` ainda apontam para o código antigo (em `legado/`) e serão adaptados quando o pipeline chegar na etapa de treino.
+
 ```bash
 ./spark.sh train exp-<pessoa>-<ideia>   # o nome do job vira o nome da pasta em outputs/
 ./spark.sh log                          # acompanhar
@@ -92,10 +103,21 @@ Treinar com poucos exemplos e poucos passos e conferir que a loss cai, que o che
 
 ## 4. Critérios para entrar na `main`
 
-Um Pull Request só pode ser aprovado se cumprir **todos** os itens abaixo:
+A `main` não exige aprovação de outro membro para o merge (qualquer um pode mesclar o próprio PR), mas exige Pull Request. Pedir revisão é recomendado em mudanças grandes. **Quem mescla é responsável por conferir os critérios abaixo.**
 
-- [ ] **Melhora a validação:** Token F1 pelo menos **+0,5 ponto** acima da `main`, no mesmo split e com o perfil oficial. Esse limite é uma sugestão; ajustem conforme o tamanho da validação. Mudanças de pipeline que não deveriam alterar o resultado precisam manter o F1.
+### 4.1 Infraestrutura (`feat/`, `fix/`)
+
+- [ ] **Testes passam** (`pytest`), e há teste novo para o comportamento novo ou para o bug corrigido.
+- [ ] **Nenhuma saída versionada muda sem querer.** Se a mudança altera o resultado de uma etapa, ela gera uma versão nova (`v1`, `v2`…) em vez de sobrescrever a existente.
+- [ ] **README atualizado**, se mudou um comando, uma etapa ou um método.
+
+### 4.2 Experimento (`exp/`, `data/`)
+
+O experimento só entra na `main` se cumprir **todos** os itens abaixo:
+
+- [ ] **Melhora a validação:** Token F1 pelo menos **+0,5 ponto** acima da `main`, no mesmo split e com o perfil oficial. Esse limite é uma sugestão; ajustem conforme o tamanho da validação.
 - [ ] **Supera o Lumi-4B original** na validação.
+- [ ] **Confirmado no leaderboard do Kaggle:** a nota pública não piora em relação à `main`. O leaderboard tem só 40 perguntas e **não conta para a nota final** (que usa o conjunto privado), então ele **confirma** o resultado da validação local, mas não o substitui. Escolher sempre o que sobe no público tende a ajustar o modelo a essas 40 perguntas.
 - [ ] **Sem regressão de comportamento:** nenhuma resposta vazia e nenhum loop que só termina no limite de 2048 tokens. Respostas vazias valem zero.
 - [ ] **Compatível:** carrega em BF16 com Transformers puro, LoRA mesclado, e passa no **teste público de compatibilidade** do canal oficial.
 - [ ] **Arquitetura** (se foi alterada): ≥ 30/42 blocos equivalentes, com as três famílias presentes, e o manifesto atualizado.
@@ -103,11 +125,10 @@ Um Pull Request só pode ser aprovado se cumprir **todos** os itens abaixo:
 - [ ] **Dados documentados:** fonte, licença e uso de cada conjunto novo, sem nada do golden set e com o vazamento checado.
 - [ ] **Reprodutível:** o comando para gerar o resultado está documentado e roda a partir da `main`.
 - [ ] **Registrado** na tabela de experimentos (seção 5).
-- [ ] **Revisado e aprovado por pelo menos 1 outro membro.**
 
 Depois do merge, quem abriu o PR avisa a equipe, porque a `main` passou a ser a nova base de comparação.
 
-### Modelo da descrição do PR
+### Modelo da descrição do PR de experimento
 
 ```markdown
 ## O que muda e por quê
@@ -119,6 +140,7 @@ Depois do merge, quem abriu o PR avisa a equipe, porque a `main` passou a ser a 
 | Token F1 | | | |
 | Exact Match | | | |
 | Respostas vazias / truncadas | | | |
+| LB Kaggle (público) | | | |
 
 Job no cluster: <nome>-<jobid>
 

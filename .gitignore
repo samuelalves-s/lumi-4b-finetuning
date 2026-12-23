@@ -21,3 +21,5 @@ venv/
 .DS_Store
 .env
 .hf_token
+*.egg-info/
+.pytest_cache/
